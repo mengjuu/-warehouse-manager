@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>智能仓库管理</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app">
+    <nav class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-icon">仓</div>
+        <div class="brand-text">
+          <div class="brand-title">智能仓库管理</div>
+          <div class="brand-sub">Warehouse Manager</div>
+        </div>
+      </div>
+      <div class="nav-items">
+        <button class="nav-item active" data-view="home">
+          <span class="nav-icon">⌂</span> 首页
+        </button>
+        <button class="nav-item" data-view="inbound">
+          <span class="nav-icon">↓</span> 商品入库
+        </button>
+        <button class="nav-item" data-view="outbound">
+          <span class="nav-icon">↑</span> 商品出库
+        </button>
+        <button class="nav-item" data-view="stock">
+          <span class="nav-icon">≡</span> 库存查询
+        </button>
+      </div>
+      <div class="sidebar-footer">
+        <div class="footer-stats">
+          <div class="footer-stat"><span id="footer-count">0</span> 种商品</div>
+          <div class="footer-stat"><span id="footer-total">0</span> 总库存</div>
+        </div>
+      </div>
+    </nav>
+
+    <main class="main-content">
+
+      <!-- ==================== 首页 ==================== -->
+      <div id="view-home" class="view active">
+        <div class="hero">
+          <h1 class="hero-title">智能仓库管理</h1>
+          <p class="hero-desc">扫码入库、快速出库、实时查看库存，让日常管理更清晰。</p>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat-card">
+            <div class="stat-num" id="home-count">0</div>
+            <div class="stat-label">商品种类</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-num" id="home-total">0</div>
+            <div class="stat-label">总库存数量</div>
+          </div>
+        </div>
+
+        <div class="section">
+          <h2 class="section-title">常用功能</h2>
+          <div class="action-grid">
+            <button class="action-card action-in" onclick="switchView('inbound')">
+              <div class="action-icon">入</div>
+              <div class="action-info">
+                <div class="action-title">入库管理</div>
+                <div class="action-desc">扫码或手动录入商品</div>
+              </div>
+              <span class="action-arrow">›</span>
+            </button>
+            <button class="action-card action-out" onclick="switchView('outbound')">
+              <div class="action-icon">出</div>
+              <div class="action-info">
+                <div class="action-title">出库管理</div>
+                <div class="action-desc">校验库存后减少数量</div>
+              </div>
+              <span class="action-arrow">›</span>
+            </button>
+            <button class="action-card action-stock" onclick="switchView('stock')">
+              <div class="action-icon">查</div>
+              <div class="action-info">
+                <div class="action-title">库存查询</div>
+                <div class="action-desc">搜索条码、名称和种类</div>
+              </div>
+              <span class="action-arrow">›</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== 入库 ==================== -->
+      <div id="view-inbound" class="view">
+        <div class="page-header">
+          <h1 class="page-title">商品入库</h1>
+          <p class="page-desc">输入条码时自动匹配已有商品信息，也可以手动新增商品。</p>
+        </div>
+
+        <form class="form-card" autocomplete="off" onsubmit="return false">
+          <div class="form-group">
+            <label class="form-label">商品条码</label>
+            <input type="text" id="in-barcode" class="form-input" placeholder="请输入条码（输入中自动匹配）" autofocus>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">商品名称</label>
+            <input type="text" id="in-name" class="form-input" placeholder="请输入商品名称">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">商品种类</label>
+            <input type="text" id="in-type" class="form-input" placeholder="例如：食品、日用品、配件">
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">当前库存</label>
+              <input type="text" id="in-current" class="form-input" disabled placeholder="自动读取">
+            </div>
+            <div class="form-group">
+              <label class="form-label">入库数量</label>
+              <input type="number" id="in-num" class="form-input" value="1" min="1" placeholder="请输入数量">
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="button" class="btn btn-primary" id="btn-submit-in">确认入库</button>
+            <button type="button" class="btn btn-ghost" id="btn-reset-in">清空表单</button>
+          </div>
+        </form>
+
+        <div id="in-match-hint" class="match-hint" style="display:none">
+          已匹配到已有商品，入库将累加数量
+        </div>
+      </div>
+
+      <!-- ==================== 出库 ==================== -->
+      <div id="view-outbound" class="view">
+        <div class="page-header">
+          <h1 class="page-title">商品出库</h1>
+          <p class="page-desc">输入条码自动识别商品，校验库存数量后扣减。</p>
+        </div>
+
+        <form class="form-card" autocomplete="off" onsubmit="return false">
+          <div class="form-group">
+            <label class="form-label">商品条码</label>
+            <input type="text" id="out-barcode" class="form-input" placeholder="请输入条码（输入中自动匹配）">
+          </div>
+
+          <div id="out-preview" class="goods-preview" style="display:none">
+            <div class="preview-name" id="out-preview-name"></div>
+            <div class="preview-meta" id="out-preview-meta"></div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">当前库存</label>
+              <input type="text" id="out-current" class="form-input" disabled placeholder="自动读取">
+            </div>
+            <div class="form-group">
+              <label class="form-label">出库数量</label>
+              <input type="number" id="out-num" class="form-input" value="1" min="1" placeholder="请输入数量">
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="button" class="btn btn-danger" id="btn-submit-out">确认出库</button>
+            <button type="button" class="btn btn-ghost" id="btn-reset-out">清空表单</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- ==================== 库存查询 ==================== -->
+      <div id="view-stock" class="view">
+        <div class="page-header">
+          <h1 class="page-title">库存查询</h1>
+          <p class="page-desc">支持按商品名称、种类或条码快速筛选。</p>
+        </div>
+
+        <div class="search-bar">
+          <input type="text" id="stock-search" class="form-input" placeholder="搜索名称、种类、条码...">
+          <div class="search-summary">共 <strong id="search-count">0</strong> 种商品，总库存 <strong id="search-total">0</strong></div>
+        </div>
+
+        <div id="stock-list" class="stock-list"></div>
+        <div id="stock-empty" class="empty-state" style="display:none">
+          <div class="empty-title">暂无库存数据</div>
+          <div class="empty-desc" id="empty-reason">请先完成商品入库</div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
